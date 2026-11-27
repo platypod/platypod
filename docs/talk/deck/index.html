@@ -1,0 +1,873 @@
+<title>Platypod Talk Deck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a fixed 1280x720 stage scaled to fit the window, one slide at a time,
+   infra-diagram look: pale cool ground, ink text, one teal accent, amber for "rejected / risk". */
+:root {
+  --bg: #E6EBF0;
+  --stage: #F8FAFB;
+  --box: #FFFFFF;
+  --ink: #14202B;
+  --muted: #55657A;
+  --line: #C6D1DB;
+  --accent: #0B7A75;
+  --accent-soft: #D5EDEB;
+  --warn: #A85A05;
+  --warn-soft: #F6E6D0;
+  --shadow: 0 10px 40px rgba(20, 32, 43, .12);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1015; --stage: #111A22; --box: #17232D; --ink: #E7EEF3; --muted: #93A4B3;
+    --line: #2B3B48; --accent: #3CC4BA; --accent-soft: #123F3E; --warn: #E9A24C; --warn-soft: #402D12;
+    --shadow: 0 10px 40px rgba(0, 0, 0, .5); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1015; --stage: #111A22; --box: #17232D; --ink: #E7EEF3; --muted: #93A4B3;
+  --line: #2B3B48; --accent: #3CC4BA; --accent-soft: #123F3E; --warn: #E9A24C; --warn-soft: #402D12;
+  --shadow: 0 10px 40px rgba(0, 0, 0, .5); color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body);
+  display: flex; flex-direction: column;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 14px 10px; box-sizing: border-box; gap: 10px; overflow: hidden;
+}
+#viewport { position: relative; flex: 1; min-height: 0; }
+#stage {
+  position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+  transform: translate(-50%, -50%) scale(.4); transform-origin: center;
+  background: var(--stage); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden;
+}
+.slide { position: absolute; inset: 0; padding: 52px 72px 48px; display: none; flex-direction: column; gap: 22px; box-sizing: border-box; }
+.slide.on { display: flex; }
+
+.eyebrow { font: 500 15px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.eyebrow span { color: var(--muted); }
+h1, h2 { font-family: var(--display); font-stretch: 86%; margin: 0; letter-spacing: -.01em; text-wrap: balance; color: var(--ink); }
+h1 { font-size: 86px; line-height: .98; font-weight: 750; }
+h2 { font-size: 50px; line-height: 1.04; font-weight: 700; }
+p { margin: 0; font-size: 25px; line-height: 1.4; }
+.lede { font-size: 29px; line-height: 1.35; color: var(--muted); max-width: 900px; }
+.mono { font-family: var(--mono); }
+.mono, .t2, .lbl, .eyebrow, .date, .tag, pre.code { font-variant-ligatures: none; }
+.muted { color: var(--muted); }
+.fill { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* shared svg classes */
+.frame { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 8 6; }
+.n-box { fill: var(--box); stroke: var(--line); stroke-width: 1.5; }
+.n-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.n-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.5; }
+.vm { fill: var(--stage); stroke: var(--line); stroke-width: 1.5; }
+.t1 { font: 700 23px var(--display); font-stretch: 90%; fill: var(--ink); }
+.t2 { font: 400 15px var(--mono); fill: var(--muted); }
+.t3 { font: 400 18px var(--body); fill: var(--ink); }
+.tw { font: 400 17px var(--body); fill: var(--warn); }
+.lbl { font: 500 14px var(--mono); letter-spacing: .1em; fill: var(--muted); text-transform: uppercase; }
+.arrow { stroke: var(--ink); stroke-width: 2; fill: none; marker-end: url(#ah); }
+.line { stroke: var(--line); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+.axis { stroke: var(--ink); stroke-width: 2; }
+.dot { fill: var(--accent); stroke: var(--stage); stroke-width: 3; }
+.stem { stroke: var(--line); stroke-width: 2; }
+.bar { fill: var(--accent); opacity: .85; }
+.mk { fill: var(--ink); }
+
+/* agenda */
+.seg { display: flex; gap: 4px; height: 64px; }
+.seg i { display: block; background: var(--line); border-radius: 4px; }
+.seg i.s { background: var(--accent); }
+.agenda { display: grid; grid-template-columns: 90px 1fr; row-gap: 12px; align-items: baseline; }
+.agenda b { font: 500 22px var(--mono); color: var(--muted); }
+.agenda b.s { color: var(--accent); }
+.agenda div { font-size: 25px; }
+.agenda div small { font-size: 20px; color: var(--muted); margin-left: 10px; }
+
+/* module grid */
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px 16px; }
+.card h3 { margin: 0 0 6px; font: 700 22px var(--display); font-stretch: 90%; color: var(--accent); }
+.card p { font-size: 19px; line-height: 1.35; color: var(--ink); }
+.card.off h3 { color: var(--muted); }
+.strip { display: flex; gap: 10px; align-items: baseline; font-size: 20px; color: var(--muted); }
+.strip b { font: 500 15px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+
+/* two-up and tables */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.panel { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 22px 26px; display: flex; flex-direction: column; gap: 12px; }
+.panel.acc { border-color: var(--accent); background: var(--accent-soft); }
+.panel.warn { border-color: var(--warn); background: var(--warn-soft); }
+.panel h3 { margin: 0; font: 700 30px var(--display); font-stretch: 88%; }
+.panel p { font-size: 22px; }
+.tag { align-self: flex-start; font: 500 15px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; border-radius: 4px; background: var(--ink); color: var(--stage); }
+.big { font: 700 34px/1.2 var(--display); font-stretch: 88%; }
+.rule { border-top: 2px solid var(--ink); padding-top: 14px; font: 600 27px/1.3 var(--body); }
+
+table.yard { width: 100%; border-collapse: collapse; font-size: 23px; }
+table.yard th { text-align: left; font: 500 15px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 0 10px; }
+table.yard td { padding: 13px 16px 13px 0; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.3; }
+table.yard td:first-child { font-weight: 600; width: 46%; }
+table.yard td:last-child { color: var(--muted); }
+
+.steps { display: flex; align-items: stretch; gap: 14px; }
+.steps .panel { flex: 1; }
+.steps .arr { align-self: center; font: 700 34px var(--display); color: var(--muted); }
+.date { font: 500 16px var(--mono); letter-spacing: .08em; color: var(--accent); }
+ul.open { margin: 0; padding-left: 26px; font-size: 22px; line-height: 1.4; display: grid; gap: 6px; }
+
+.tile { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.tile b { font: 700 54px/1 var(--display); font-stretch: 86%; color: var(--warn); }
+.tile span { font-size: 20px; line-height: 1.3; color: var(--muted); }
+pre.code { margin: 0; background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; font: 400 16px/1.5 var(--mono); color: var(--ink); white-space: pre; overflow: hidden; }
+pre.code .hl { color: var(--accent); font-weight: 500; }
+
+/* controls */
+#bar { display: flex; align-items: center; gap: 12px; font: 500 14px var(--mono); color: var(--muted); }
+#bar button { font: inherit; color: var(--ink); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+#bar button:hover { border-color: var(--accent); }
+#bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#prog { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+#prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+#count { min-width: 56px; text-align: center; }
+#notes { max-height: 24vh; overflow: auto; background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font: 400 16px/1.5 var(--body); }
+#notes b { font: 500 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { #prog i { transition: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="mk" d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+
+<!-- 1. Title -->
+<section class="slide on" id="slide-1">
+  <div class="eyebrow">Tech talk <span>· 45 min</span></div>
+  <div class="fill" style="gap:28px">
+    <h1>Four and a half months of a homelab that grew up</h1>
+    <p class="lede">Kubernetes on Apple Silicon Macs plus one bare-metal box, running a household's services. A design, a postmortem and a teaser.</p>
+  </div>
+  <div class="mono muted" style="font-size:17px">platypod · Talos · Flux · Authelia · Grafana · 2026-11</div>
+  <aside hidden>Open with one sentence about what this is. Promise three stories: a design (per-user Grafana), a postmortem (Postgres on NFS) and a teaser (finance pipelines). Set the rule of the talk: each segment ends with a rejected alternative, because that is never in the README.</aside>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide" id="slide-2">
+  <div class="eyebrow">Plan <span>· 45 minutes</span></div>
+  <h2>Three stories, framed by an honest overview</h2>
+  <div class="seg" aria-hidden="true">
+    <i style="flex:2"></i><i style="flex:8"></i><i class="s" style="flex:16"></i><i class="s" style="flex:9"></i><i class="s" style="flex:5"></i><i style="flex:5"></i>
+  </div>
+  <div class="agenda">
+    <b>2</b><div>Hook</div>
+    <b>8</b><div>Overview <small>what exists, how it got built</small></div>
+    <b class="s">16</b><div>Multi-user Grafana on the OSS version <small>a design</small></div>
+    <b class="s">9</b><div>Postgres checkpoints on NFS <small>a postmortem</small></div>
+    <b class="s">5</b><div>Finance platform <small>a teaser</small></div>
+    <b>5</b><div>Backlog <small>what is not done</small></div>
+  </div>
+  <div class="rule" style="margin-top:auto">Every segment ends with an option I rejected, and why.</div>
+  <aside hidden>Teal segments are the stories. Callbacks to plant: the finance dashboards reuse the scope shim from segment 3, and "use the backend's native primitive" returns in the NFS story as "Postgres belongs on local disk". Cut four minutes from the Grafana segment for a 40-minute slot.</aside>
+</section>
+
+<!-- 3. Hardware -->
+<section class="slide" id="slide-3">
+  <div class="eyebrow">Overview <span>· 8 min</span></div>
+  <h2>Three machines, one cluster, two Git branches</h2>
+  <div class="fill">
+    <svg viewBox="0 0 1136 430" role="img" aria-label="Prod cluster: bare-metal control plane chuwi-cp1, Mac mini workers mini4 and mini1, Synology NAS, Git branches dev and main, and a local laptop cluster.">
+      <rect class="frame" x="0" y="0" width="780" height="430" rx="10"/>
+      <text class="lbl" x="24" y="34">prod · platypod.ovh</text>
+
+      <rect class="n-acc" x="24" y="56" width="230" height="170" rx="8"/>
+      <text class="t1" x="42" y="92">chuwi-cp1</text>
+      <text class="t2" x="42" y="118">bare metal · amd64</text>
+      <text class="t2" x="42" y="140">8C/16T · 64 GB</text>
+      <text class="t3" x="42" y="178">control plane</text>
+      <text class="t3" x="42" y="202">also runs workloads</text>
+
+      <rect class="n-box" x="275" y="56" width="230" height="170" rx="8"/>
+      <text class="t1" x="293" y="92">mini4</text>
+      <text class="t2" x="293" y="118">Mac mini M4 · 16 GB</text>
+      <rect class="vm" x="293" y="136" width="194" height="76" rx="6"/>
+      <text class="t3" x="307" y="162">w1 · worker VM</text>
+      <text class="t2" x="307" y="184">Talos on vfkit</text>
+      <text class="t2" x="307" y="203">10.0.2.0/24</text>
+
+      <rect class="n-box" x="526" y="56" width="230" height="170" rx="8"/>
+      <text class="t1" x="544" y="92">mini1</text>
+      <text class="t2" x="544" y="118">Mac mini M1 · 8 GB</text>
+      <rect class="vm" x="544" y="136" width="194" height="76" rx="6"/>
+      <text class="t3" x="558" y="162">w2 · worker VM</text>
+      <text class="t2" x="558" y="184">Talos on vfkit</text>
+      <text class="t2" x="558" y="203">10.0.1.0/24</text>
+
+      <path class="line" d="M139 226 V290 M390 226 V290 M641 226 V290"/>
+      <rect class="n-box" x="24" y="290" width="732" height="76" rx="8"/>
+      <text class="t1" x="42" y="323">Synology NAS</text>
+      <text class="t2" x="42" y="348">NFS · media, config backups</text>
+      <text class="tw" x="738" y="338" text-anchor="end">databases stay on node-local disks</text>
+      <text class="t2" x="24" y="404">no MetalLB in prod: Traefik and AdGuard use externalIPs on chuwi-cp1</text>
+
+      <rect class="n-box" x="840" y="56" width="296" height="110" rx="8"/>
+      <text class="t1" x="858" y="92">Git</text>
+      <text class="t3" x="858" y="122">dev → local cluster</text>
+      <text class="t3" x="858" y="148">main → prod (merge = deploy)</text>
+      <path class="arrow" d="M840 111 H788"/>
+      <text class="t2" x="814" y="100" text-anchor="middle">main</text>
+      <path class="arrow" d="M988 166 V250"/>
+      <text class="t2" x="1004" y="214">dev</text>
+
+      <rect class="n-box" x="840" y="250" width="296" height="116" rx="8"/>
+      <text class="t1" x="858" y="286">Laptop · local</text>
+      <text class="t3" x="858" y="316">1 control plane + 1 worker</text>
+      <text class="t2" x="858" y="344">platypod.local</text>
+    </svg>
+  </div>
+  <aside hidden>Control plane moved to bare metal on 2026-07-30 (infra/docs/baremetal-cp-migration.md). The minis are workers only. The VMs sit behind socket_vmnet in shared mode, which is why inverting the topology mattered: workers dial out. Prod has no MetalLB because control planes are excluded from external load balancers. Branch rule from stack/docs/branching.md: merging dev into main IS the prod deploy.</aside>
+</section>
+
+<!-- 4. Modules -->
+<section class="slide" id="slide-4">
+  <div class="eyebrow">Overview <span>· what runs on it</span></div>
+  <h2>Nine Helm modules, roughly sixty services</h2>
+  <div class="grid3">
+    <div class="card"><h3>core</h3><p>Traefik ingress, Homepage, Dashy</p></div>
+    <div class="card"><h3>security</h3><p>Authelia (forward-auth and OIDC), LLDAP, Vaultwarden</p></div>
+    <div class="card"><h3>observability</h3><p>Grafana, Mimir, Loki, Tempo, OTel collector, Uptime-Kuma</p></div>
+    <div class="card"><h3>media</h3><p>Jellyfin, the *arr suite, Komga, Audiobookshelf, Mediarvester</p></div>
+    <div class="card"><h3>files</h3><p>Transmission, qBittorrent, Deluge, SABnzbd</p></div>
+    <div class="card"><h3>games</h3><p>Minecraft behind mc-router, Palworld, Valheim, Terraria, Satisfactory</p></div>
+    <div class="card"><h3>dev-tools</h3><p>BookStack, Outline, Wiki.js, CyberChef, IT-Tools</p></div>
+    <div class="card"><h3>persistence</h3><p>PostgreSQL, MariaDB, Redis, NFS-backed volumes</p></div>
+    <div class="card off"><h3>finance</h3><p>Postgres and pipeline CronJobs, enabled on prod only</p></div>
+  </div>
+  <div class="strip" style="margin-top:auto"><b>Custom images</b> mediarvester · pokeclicker · cyber-chef · transmission-exporter · finance-pipelines</div>
+  <aside hidden>Do not go deep. This is a map to return to in Q&A. Catalog source: stack/docs/services.md. The service count is approximate: re-count before quoting a number. Every image is pinned, no :latest.</aside>
+</section>
+
+<!-- 5. Timeline -->
+<section class="slide" id="slide-5">
+  <div class="eyebrow">Overview <span>· 2026-06-19 to 2026-11-27</span></div>
+  <h2>148 commits, and the dates that mattered</h2>
+  <div class="fill">
+    <svg viewBox="0 0 1136 460" role="img" aria-label="Timeline of key events with commits per month: 2 in June, 80 in July, 29 in August, 14 in September, 19 in October, 4 so far in November.">
+      <line class="axis" x1="40" y1="170" x2="1096" y2="170"/>
+
+      <line class="stem" x1="40" y1="136" x2="40" y2="170"/>
+      <circle class="dot" cx="40" cy="170" r="8"/>
+      <text class="t2" x="40" y="86">2026-06-19</text>
+      <text class="t3" x="40" y="114">First commit</text>
+
+      <line class="stem" x1="309" y1="170" x2="309" y2="204"/>
+      <circle class="dot" cx="309" cy="170" r="8"/>
+      <text class="t2" x="309" y="226" text-anchor="middle">2026-07-30</text>
+      <text class="t3" x="309" y="252" text-anchor="middle">Control plane moves</text>
+      <text class="t3" x="309" y="274" text-anchor="middle">to bare metal</text>
+
+      <line class="stem" x1="407" y1="136" x2="407" y2="170"/>
+      <circle class="dot" cx="407" cy="170" r="8"/>
+      <text class="t2" x="407" y="60" text-anchor="middle">2026-08-14</text>
+      <text class="t3" x="407" y="88" text-anchor="middle">NFS fsync incident</text>
+      <text class="t3" x="407" y="110" text-anchor="middle">logins time out</text>
+
+      <line class="stem" x1="525" y1="170" x2="525" y2="204"/>
+      <circle class="dot" cx="525" cy="170" r="8"/>
+      <text class="t2" x="525" y="226" text-anchor="middle">2026-09-01</text>
+      <text class="t3" x="525" y="252" text-anchor="middle">dev → local</text>
+      <text class="t3" x="525" y="274" text-anchor="middle">main → prod</text>
+
+      <line class="stem" x1="735" y1="136" x2="735" y2="170"/>
+      <circle class="dot" cx="735" cy="170" r="8"/>
+      <text class="t2" x="735" y="86" text-anchor="middle">2026-10-03</text>
+      <text class="t3" x="735" y="114" text-anchor="middle">Finance live on prod</text>
+
+      <line class="stem" x1="1096" y1="170" x2="1096" y2="204"/>
+      <circle class="dot" cx="1096" cy="170" r="8"/>
+      <text class="t2" x="1096" y="226" text-anchor="end">2026-11-27</text>
+      <text class="t3" x="1096" y="252" text-anchor="end">Today</text>
+
+      <text class="lbl" x="40" y="330">commits per month</text>
+      <rect class="bar" x="43" y="428" width="73" height="2"/>
+      <rect class="bar" x="122" y="350" width="197" height="80"/>
+      <rect class="bar" x="325" y="401" width="197" height="29"/>
+      <rect class="bar" x="528" y="416" width="191" height="14"/>
+      <rect class="bar" x="725" y="411" width="198" height="19"/>
+      <rect class="bar" x="929" y="426" width="164" height="4"/>
+      <text class="t2" x="80" y="420" text-anchor="middle">2</text>
+      <text class="t2" x="220" y="342" text-anchor="middle">80</text>
+      <text class="t2" x="423" y="393" text-anchor="middle">29</text>
+      <text class="t2" x="623" y="408" text-anchor="middle">14</text>
+      <text class="t2" x="824" y="403" text-anchor="middle">19</text>
+      <text class="t2" x="1011" y="418" text-anchor="middle">4</text>
+      <text class="t2" x="80" y="451" text-anchor="middle">Jun</text>
+      <text class="t2" x="220" y="451" text-anchor="middle">Jul</text>
+      <text class="t2" x="423" y="451" text-anchor="middle">Aug</text>
+      <text class="t2" x="623" y="451" text-anchor="middle">Sep</text>
+      <text class="t2" x="824" y="451" text-anchor="middle">Oct</text>
+      <text class="t2" x="1011" y="451" text-anchor="middle">Nov, to date</text>
+    </svg>
+  </div>
+  <aside hidden>Counts come from git log on the platypod repo, taken 2026-11-27: 2 / 80 / 29 / 14 / 19 / 4 (November to date), 148 in total. Recount just before the talk. July is the peak because the cluster, networking and Flux migration all happened then. The August 14 dot and the October 3 dot are the next two stories. The x positions are to scale: 161 days from the first commit to today.</aside>
+</section>
+
+<!-- 6. The ask -->
+<section class="slide" id="slide-6">
+  <div class="eyebrow">Segment 3 <span>· multi-user Grafana · 16 min</span></div>
+  <h2>Several people, one Grafana, no shared view</h2>
+  <div class="fill" style="gap:26px">
+    <div class="two">
+      <div class="panel"><span class="tag">user</span><p>Sees a view scoped to <b>themselves</b>.</p></div>
+      <div class="panel"><span class="tag">admin</span><p>Sees <b>everyone</b>, aggregated. Membership is read live from LLDAP.</p></div>
+    </div>
+    <p class="muted">It must work for any future signal: Claude usage, Jellyfin activity, finance, logs.</p>
+    <div class="panel warn">
+      <h3>The catch</h3>
+      <p>Grafana OSS has no per-user datasource permissions. Label-based access control is an Enterprise feature. So the wall has to be built <b>below</b> Grafana, at the datasource hop.</p>
+    </div>
+  </div>
+  <aside hidden>Source of truth: stack/docs/observability/dashboard-multitenancy.md. The signals so far: Claude Code transcripts shipped by prompt-meter, Jellyfin activity, payslip figures. Do not name real users on slides.</aside>
+</section>
+
+<!-- 7. Data shape -->
+<section class="slide" id="slide-7">
+  <div class="eyebrow">Segment 3 <span>· the insight</span></div>
+  <h2>The shape of the data decides the mechanism</h2>
+  <div class="two fill" style="align-content:center">
+    <div class="panel acc">
+      <span class="tag">Tenant</span>
+      <h3>Per-authenticated stream</h3>
+      <p>Each user's data arrives as its own authenticated write.</p>
+      <p class="muted">Example: Claude transcripts, one identity per laptop.</p>
+      <p class="mono" style="font-size:19px">X-Scope-OrgID · Loki · a storage-layer wall</p>
+    </div>
+    <div class="panel">
+      <span class="tag">Label</span>
+      <h3>Co-mingled at the source</h3>
+      <p>One writer emits everyone's data, told apart by a label.</p>
+      <p class="muted">Example: Jellyfin, one scrape with every user in a label.</p>
+      <p class="mono" style="font-size:19px">owner=~"…" · Mimir · enforced at read time</p>
+    </div>
+  </div>
+  <div class="rule">Tenancy isolates at the write request, so it cannot split a single scrape.</div>
+  <aside hidden>This is the slide to slow down on. If someone asks "why not tenants for everything": Jellyfin is one scrape with all users in user_name, so you would need one pipeline per user, and admin-sees-all would need tenant federation and a dynamic tenant list. Each backend gets its own natural primitive.</aside>
+</section>
+
+<!-- 8. Architecture -->
+<section class="slide" id="slide-8">
+  <div class="eyebrow">Segment 3 <span>· the architecture</span></div>
+  <h2>A small shim decides what each user may see</h2>
+  <div class="fill">
+    <svg viewBox="0 0 1136 440" role="img" aria-label="Grafana sends X-Grafana-User to a scope shim, which asks LLDAP for groups, then forwards metrics through prom-label-proxy to Mimir and logs to Loki with a tenant header.">
+      <rect class="n-box" x="300" y="0" width="180" height="52" rx="8"/>
+      <text class="t3" x="390" y="32" text-anchor="middle">LLDAP groups (cached)</text>
+      <path class="arrow" d="M390 52 V108"/>
+
+      <rect class="n-box" x="0" y="110" width="150" height="260" rx="8"/>
+      <text class="t1" x="75" y="228" text-anchor="middle">Grafana</text>
+      <text class="t2" x="75" y="254" text-anchor="middle">OSS</text>
+
+      <rect class="n-acc" x="300" y="110" width="180" height="80" rx="8"/>
+      <text class="t1" x="390" y="143" text-anchor="middle">scope shim</text>
+      <text class="t2" x="390" y="169" text-anchor="middle">metrics</text>
+      <path class="arrow" d="M150 150 H298"/>
+      <text class="t2" x="224" y="128" text-anchor="middle">X-Grafana-User</text>
+      <text class="t2" x="224" y="174" text-anchor="middle">+ secret</text>
+
+      <rect class="n-box" x="640" y="110" width="180" height="80" rx="8"/>
+      <text class="t1" x="730" y="143" text-anchor="middle">label proxy</text>
+      <text class="t2" x="730" y="169" text-anchor="middle">off the shelf</text>
+      <path class="arrow" d="M480 150 H638"/>
+      <text class="t2" x="559" y="128" text-anchor="middle">X-Owner</text>
+      <text class="t2" x="559" y="174" text-anchor="middle">user | .+</text>
+
+      <rect class="n-box" x="950" y="110" width="186" height="80" rx="8"/>
+      <text class="t1" x="1043" y="143" text-anchor="middle">Mimir</text>
+      <text class="t2" x="1043" y="169" text-anchor="middle">metrics</text>
+      <path class="arrow" d="M820 150 H948"/>
+      <text class="t2" x="884" y="128" text-anchor="middle">owner=~…</text>
+
+      <text class="t3" x="730" y="226" text-anchor="middle">Every series carries an owner; infra is _shared.</text>
+      <text class="tw" x="730" y="250" text-anchor="middle">The proxy rejects a regex that matches empty.</text>
+
+      <rect class="n-acc" x="300" y="290" width="180" height="80" rx="8"/>
+      <text class="t1" x="390" y="323" text-anchor="middle">scope shim</text>
+      <text class="t2" x="390" y="349" text-anchor="middle">logs</text>
+      <path class="arrow" d="M150 330 H298"/>
+      <path class="line" d="M390 52 V70 H280 V330"/>
+
+      <rect class="n-box" x="950" y="290" width="186" height="80" rx="8"/>
+      <text class="t1" x="1043" y="323" text-anchor="middle">Loki</text>
+      <text class="t2" x="1043" y="349" text-anchor="middle">a tenant per user</text>
+      <path class="arrow" d="M480 330 H948"/>
+      <text class="t2" x="715" y="308" text-anchor="middle">X-Scope-OrgID: claude-&lt;user&gt;</text>
+      <text class="t2" x="715" y="356" text-anchor="middle">admin: federated tenant list</text>
+
+      <rect class="n-acc" x="0" y="412" width="22" height="20" rx="3"/>
+      <text class="t3" x="32" y="429">written here</text>
+      <rect class="n-box" x="190" y="412" width="22" height="20" rx="3"/>
+      <text class="t3" x="222" y="429">existing software</text>
+    </svg>
+  </div>
+  <aside hidden>The shim is roughly 50 to 100 lines. It reads X-Grafana-User, looks the user's groups up in LLDAP with a cache, and injects the scope. Admin is live membership of the admins group (or grafana_admin / dev_admin): add someone, they see everything, no redeploy. Metrics shim to prom-label-proxy (-regex-match, header X-Owner). Logs shim sets X-Scope-OrgID, and an admin gets a federated list built by enumerating LLDAP users. Two shim instances share one script, only UPSTREAM differs.</aside>
+</section>
+
+<!-- 9. Graveyard -->
+<section class="slide" id="slide-9">
+  <div class="eyebrow">Segment 3 <span>· rejected</span></div>
+  <h2>Five designs that did not survive</h2>
+  <table class="yard">
+    <thead><tr><th>Rejected</th><th>Why it died</th></tr></thead>
+    <tbody>
+      <tr><td>Hard-code the user filter in each panel</td><td>A soft boundary. It breaks the day someone becomes an Editor.</td></tr>
+      <tr><td>Per-user tenants for everything</td><td>Fights admin-sees-all, and cannot split one Jellyfin scrape.</td></tr>
+      <tr><td>A scoped datasource plus an admin one</td><td>OSS cannot restrict a datasource, so the admin one leaks.</td></tr>
+      <tr><td>Forward the login token through Authelia</td><td>Authelia 4.39 bearer auth wants its own scope, audience and flow.</td></tr>
+      <tr><td>Replace Authelia</td><td>The shim is glue under any identity provider.</td></tr>
+    </tbody>
+  </table>
+  <aside hidden>Full reasoning in dashboard-multitenancy.md under "What we decided not to do". For the Authelia swap: mapping user to datasource scope is application-specific authorization that no IdP does for you, and Authelia costs 32 to 64 Mi versus hundreds for Keycloak plus a DB. Revisit only if fine-grained per-resource authorization recurs across many backends.</aside>
+</section>
+
+<!-- 10. Trust + ingest -->
+<section class="slide" id="slide-10">
+  <div class="eyebrow">Segment 3 <span>· trust</span></div>
+  <h2>Never trust a header you did not overwrite</h2>
+  <div class="two fill" style="align-content:center">
+    <div class="panel">
+      <h3>Read side</h3>
+      <p>Flannel does not enforce NetworkPolicy, so any pod could forge <span class="mono" style="font-size:20px">X-Grafana-User</span>.</p>
+      <p>Fix: a shared-secret header from Grafana, and the shim overwrites any client-sent <span class="mono" style="font-size:20px">X-Owner</span>.</p>
+    </div>
+    <div class="panel">
+      <h3>Write side</h3>
+      <p>A shipper declares its own <span class="mono" style="font-size:20px">--owner</span>. Fix: a guard after Authelia returns 403 unless the tenant equals <span class="mono" style="font-size:20px">claude-&lt;Remote-User&gt;</span>.</p>
+      <p>Chosen over stamping the header, which cannot keep the prefix.</p>
+    </div>
+  </div>
+  <div class="panel warn">
+    <p><b>Still open:</b> the Mimir <span class="mono" style="font-size:20px">owner</span> label lives in the payload, so a custom tool can forge metric owners. Accepted: the sensitive data is content, not counts.</p>
+  </div>
+  <aside hidden>Say the open gap out loud, it earns credibility. The guard was chosen over headers_setter stamping: the stamp copies the context value verbatim, so the claude- prefix cannot be kept, which would force a rename of the tenants plus a re-ship of existing data. Verified on dev: a matching owner ships fine, a forged owner gets PERMISSION_DENIED on the log export, a non-member is denied at Authelia.</aside>
+</section>
+
+<!-- 11. Half-lives -->
+<section class="slide" id="slide-11">
+  <div class="eyebrow">Segment 3 <span>· it did not stop there</span></div>
+  <h2>A rejected idea came back on a different axis</h2>
+  <div class="steps">
+    <div class="panel"><span class="date">DECIDED</span><p>No Mimir tenancy. Per-user tenants fight admin-sees-all.</p></div>
+    <div class="arr">→</div>
+    <div class="panel warn"><span class="date" style="color:var(--warn)">2026-07-01</span><p>A bad batch of labels shipped. Mimir has no delete-series API.</p></div>
+    <div class="arr">→</div>
+    <div class="panel acc"><span class="date">NOW</span><p>Tenants by theme: ai, finance, and the rest. Per-user isolation unchanged.</p></div>
+  </div>
+  <div class="panel" style="margin-top:6px">
+    <h3>Still open</h3>
+    <ul class="open">
+      <li>Native Claude CLI logs still land in a tenant everyone can read.</li>
+      <li>One report of a user seeing another's data was never reproduced.</li>
+    </ul>
+  </div>
+  <div class="rule" style="margin-top:auto">Enforce below the UI, use the backend's own primitive, write down what you rejected.</div>
+  <aside hidden>Mimir issue: grafana/mimir#4968, still open. A tenant per theme lets you wipe and rebuild one family (ai_tx_* from the local transcripts) without touching a year of infra metrics. Also mention the _admin sentinel: admin-only dashboards with no shim change, because non-admins' regex already excludes it. The unreproduced report: live checks through the real shim chain were correctly scoped every time; the suspect is an SSO session bleed on a shared device with auto_login on.</aside>
+</section>
+
+<!-- 12. NFS: symptom -->
+<section class="slide" id="slide-12">
+  <div class="eyebrow">Segment 4 <span>· Postgres on NFS · 9 min</span></div>
+  <h2>Logins failed, but only under load</h2>
+  <div class="two fill" style="align-items:center">
+    <div style="display:grid;gap:18px">
+      <div class="panel"><span class="tag">symptom</span><p>Authelia to LLDAP: <span class="mono" style="font-size:20px">ldap: connection timed out</span>. OIDC token and consent exchanges broke in every app behind it.</p></div>
+      <div class="panel"><span class="tag">why it hid</span><p>Sessions last up to 30 days, and one login at a time was always fast. Nobody noticed for two weeks.</p></div>
+    </div>
+    <svg viewBox="0 0 520 440" role="img" aria-label="Twenty-five parallel LDAP binds, none completed.">
+      <defs>
+        <symbol id="fail" viewBox="0 0 56 56">
+          <rect class="n-warn" x="1" y="1" width="54" height="54" rx="6"/>
+          <path d="M17 17 L39 39 M39 17 L17 39" style="stroke:var(--warn);stroke-width:3;fill:none"/>
+        </symbol>
+      </defs>
+      <use href="#fail" x="96" y="10" width="56" height="56"/><use href="#fail" x="164" y="10" width="56" height="56"/><use href="#fail" x="232" y="10" width="56" height="56"/><use href="#fail" x="300" y="10" width="56" height="56"/><use href="#fail" x="368" y="10" width="56" height="56"/>
+      <use href="#fail" x="96" y="78" width="56" height="56"/><use href="#fail" x="164" y="78" width="56" height="56"/><use href="#fail" x="232" y="78" width="56" height="56"/><use href="#fail" x="300" y="78" width="56" height="56"/><use href="#fail" x="368" y="78" width="56" height="56"/>
+      <use href="#fail" x="96" y="146" width="56" height="56"/><use href="#fail" x="164" y="146" width="56" height="56"/><use href="#fail" x="232" y="146" width="56" height="56"/><use href="#fail" x="300" y="146" width="56" height="56"/><use href="#fail" x="368" y="146" width="56" height="56"/>
+      <use href="#fail" x="96" y="214" width="56" height="56"/><use href="#fail" x="164" y="214" width="56" height="56"/><use href="#fail" x="232" y="214" width="56" height="56"/><use href="#fail" x="300" y="214" width="56" height="56"/><use href="#fail" x="368" y="214" width="56" height="56"/>
+      <use href="#fail" x="96" y="282" width="56" height="56"/><use href="#fail" x="164" y="282" width="56" height="56"/><use href="#fail" x="232" y="282" width="56" height="56"/><use href="#fail" x="300" y="282" width="56" height="56"/><use href="#fail" x="368" y="282" width="56" height="56"/>
+      <text class="t1" x="260" y="382" text-anchor="middle">25 parallel binds, 0 completed</text>
+      <text class="t3" x="260" y="412" text-anchor="middle">One bind at a time: always fast.</text>
+    </svg>
+  </div>
+  <aside hidden>Source: infra/docs/decisions.md, "Postgres/MySQL data dirs off NFS", 2026-08-14. Reproduced directly: 25 parallel LDAP binds against a healthy LLDAP, all failed, none completed. Single sequential binds were always fast, which is why it went unnoticed. A fresh burst of concurrent binds, for example one browser page load's worth of forward-auth checks, was rare.</aside>
+</section>
+
+<!-- 13. NFS: root cause -->
+<section class="slide" id="slide-13">
+  <div class="eyebrow">Segment 4 <span>· root cause</span></div>
+  <h2>The database's disk was a network share</h2>
+  <div class="fill" style="gap:26px">
+    <svg viewBox="0 0 1136 190" role="img" aria-label="A page load fans out to Authelia, then LLDAP, then its Postgres, whose data directory is on the NFS share.">
+      <rect class="n-box" x="0" y="20" width="190" height="90" rx="8"/>
+      <text class="t1" x="95" y="58" text-anchor="middle">page load</text>
+      <text class="t2" x="95" y="84" text-anchor="middle">many auth checks</text>
+      <path class="arrow" d="M190 65 H234"/>
+      <rect class="n-box" x="236" y="20" width="190" height="90" rx="8"/>
+      <text class="t1" x="331" y="58" text-anchor="middle">Authelia</text>
+      <text class="t2" x="331" y="84" text-anchor="middle">LDAP binds</text>
+      <path class="arrow" d="M426 65 H470"/>
+      <rect class="n-box" x="472" y="20" width="190" height="90" rx="8"/>
+      <text class="t1" x="567" y="58" text-anchor="middle">LLDAP</text>
+      <text class="t2" x="567" y="84" text-anchor="middle">users, groups</text>
+      <path class="arrow" d="M662 65 H706"/>
+      <rect class="n-warn" x="708" y="20" width="190" height="90" rx="8"/>
+      <text class="t1" x="803" y="58" text-anchor="middle">Postgres</text>
+      <text class="t2" x="803" y="84" text-anchor="middle">checkpoint, fsync</text>
+      <path class="arrow" d="M898 65 H942"/>
+      <rect class="n-warn" x="944" y="20" width="192" height="90" rx="8"/>
+      <text class="t1" x="1040" y="58" text-anchor="middle">NFS share</text>
+      <text class="t2" x="1040" y="84" text-anchor="middle">Synology</text>
+      <text class="tw" x="921" y="150" text-anchor="middle">every sync waits on a network round trip</text>
+    </svg>
+    <div class="grid3">
+      <div class="tile"><b>34 s</b><span>one checkpoint, mostly sync</span></div>
+      <div class="tile"><b>42 s</b><span>another, same cause</span></div>
+      <div class="tile"><span style="font-size:22px;color:var(--ink)">The same bug class as SQLite WAL on NFS, already fixed once for four apps.</span></div>
+    </div>
+  </div>
+  <aside hidden>Postgres tolerates NFS longer than SQLite does, but the mechanism is identical: fsync round trips over the network. The timings are from the incident write-up. LLDAP's Postgres is one of five databases that lived on the NFS apps share.</aside>
+</section>
+
+<!-- 14. NFS: the detour -->
+<section class="slide" id="slide-14">
+  <div class="eyebrow">Segment 4 <span>· the detour</span></div>
+  <h2>The first fix made it worse</h2>
+  <div class="fill"><div class="steps">
+    <div class="panel"><span class="date">TRIED</span><p>Raise the LDAP timeout and pool 10 connections, hoping to ride out slow checkpoints.</p></div>
+    <div class="arr">→</div>
+    <div class="panel warn"><span class="date" style="color:var(--warn)">RESULT</span><p>Ten persistent connections, health-checked all the time. A rare burst failure became constant background load.</p></div>
+    <div class="arr">→</div>
+    <div class="panel acc"><span class="date">REVERTED</span><p>Pooling off, the 15 s timeout kept, then the real fix: move the storage.</p></div>
+  </div></div>
+  <div class="rule">Tuning can hide a problem, or feed it. Measure before and after.</div>
+  <aside hidden>This is the slide people remember. LLDAP could not sustain even modest concurrency on that storage, so more standing connections meant more standing load. The write-up records that it was reverted before touching storage.</aside>
+</section>
+
+<!-- 15. NFS: fix and second bug -->
+<section class="slide" id="slide-15">
+  <div class="eyebrow">Segment 4 <span>· the fix, and the bug it created</span></div>
+  <h2>Local disks fixed it, then pinning had to be explicit</h2>
+  <div class="two fill" style="align-items:center">
+    <div class="panel acc">
+      <h3>The fix</h3>
+      <p>A <span class="mono" style="font-size:20px">localDb</span> volume: a hostPath on the node, plus a nightly backup to NFS.</p>
+      <p>Five databases moved: authelia, lldap, outline, the shared media one and rommapp.</p>
+      <p class="muted">Recipe: scale to 0, copy with a one-off pod, redeploy. The old NFS copies stayed as the rollback.</p>
+    </div>
+    <div class="panel warn">
+      <h3>The new bug</h3>
+      <svg viewBox="0 0 520 250" role="img" aria-label="A database pod could be scheduled on either node carrying the marker label, but only one node holds the data.">
+        <rect class="n-box" x="205" y="0" width="110" height="34" rx="6"/>
+        <text class="t3" x="260" y="23" text-anchor="middle">DB pod</text>
+        <path class="arrow" d="M240 34 L130 60"/>
+        <path class="arrow" d="M280 34 L390 60" style="stroke:var(--warn);stroke-dasharray:6 5"/>
+        <rect class="n-box" x="10" y="62" width="220" height="110" rx="8"/>
+        <text class="t2" x="120" y="84" text-anchor="middle">node A · has the marker</text>
+        <rect class="n-acc" x="30" y="100" width="180" height="50" rx="6"/>
+        <text class="t3" x="120" y="131" text-anchor="middle">the data</text>
+        <rect class="n-box" x="290" y="62" width="220" height="110" rx="8"/>
+        <text class="t2" x="400" y="84" text-anchor="middle">node B · has the marker</text>
+        <rect class="n-warn" x="310" y="100" width="180" height="50" rx="6"/>
+        <text class="t3" x="400" y="131" text-anchor="middle">empty hostPath</text>
+        <text class="t3" x="260" y="205" text-anchor="middle">A marker label alone matches either node.</text>
+        <text class="tw" x="260" y="233" text-anchor="middle">Fix: also pin kubernetes.io/hostname per volume.</text>
+      </svg>
+    </div>
+  </div>
+  <aside hidden>The older local-config volumes were safe only because one node carried the marker. Adding a second node, mini4-w1, meant a rescheduled pod could silently start from an empty directory, because hostPath data does not follow a pod. Each localDb entry now names its node. Note for later: localConfig and localGames still rely on the marker being unique, worth revisiting if a third node gets it.</aside>
+</section>
+
+<!-- 16. NFS: lessons -->
+<section class="slide" id="slide-16">
+  <div class="eyebrow">Segment 4 <span>· what I would keep, and what I rejected</span></div>
+  <h2>Four lessons from one slow checkpoint</h2>
+  <div class="two fill" style="align-items:center">
+    <div class="panel">
+      <ul class="open" style="font-size:24px">
+        <li>Test concurrency, not a single request.</li>
+        <li>Measure a tuning change before and after.</li>
+        <li>A fix can remove a safety the old design had by accident.</li>
+        <li>Keep the old copy until the new one has earned trust.</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h3>Rejected</h3>
+      <p><b>More mount-option and timeout tuning.</b> It masks the cost and, as shown, can add load.</p>
+      <p><b>Put every database on the control-plane node.</b> No Terraform change, but it piles load onto the node already carrying the hottest auth path.</p>
+    </div>
+  </div>
+  <div class="rule">The next story applies this: the finance database was planned on a local volume from day one.</div>
+  <aside hidden>Close the segment on the callback. Also a candid follow-up if asked: the SQLite vaults are on node-local disks with a nightly copy to NFS, so there is up to about a day of exposure. That review is still on the backlog.</aside>
+</section>
+
+<!-- 17. Finance: pipeline -->
+<section class="slide" id="slide-17">
+  <div class="eyebrow">Segment 5 <span>· finance platform · a teaser · 5 min</span></div>
+  <h2>From a PDF to a Grafana panel, under contract</h2>
+  <div class="fill">
+    <svg viewBox="0 0 1136 420" role="img" aria-label="Source files flow through bronze, silver and gold layers in Postgres, then through the OTel gateway into a finance tenant in Mimir, through the scope shim and label proxy, to Grafana.">
+      <text class="lbl" x="0" y="14">Postgres, three layers</text>
+      <rect class="n-box" x="0" y="26" width="230" height="104" rx="8"/>
+      <text class="t1" x="115" y="64" text-anchor="middle">source files</text>
+      <text class="t2" x="115" y="90" text-anchor="middle">payslip PDFs</text>
+      <text class="t2" x="115" y="110" text-anchor="middle">bank statements</text>
+      <path class="arrow" d="M230 78 H300"/>
+      <rect class="n-box" x="302" y="26" width="230" height="104" rx="8"/>
+      <text class="t1" x="417" y="64" text-anchor="middle">bronze</text>
+      <text class="t2" x="417" y="90" text-anchor="middle">as received</text>
+      <path class="arrow" d="M532 78 H602"/>
+      <rect class="n-acc" x="604" y="26" width="230" height="104" rx="8"/>
+      <text class="t1" x="719" y="64" text-anchor="middle">silver</text>
+      <text class="t2" x="719" y="90" text-anchor="middle">typed, deduplicated</text>
+      <path class="arrow" d="M834 78 H904"/>
+      <rect class="n-acc" x="906" y="26" width="230" height="104" rx="8"/>
+      <text class="t1" x="1021" y="64" text-anchor="middle">gold</text>
+      <text class="t2" x="1021" y="90" text-anchor="middle">marts for dashboards</text>
+
+      <path class="arrow" d="M1021 130 V250"/>
+      <text class="t2" x="450" y="205" text-anchor="middle">every job emits OTel traces, metrics and logs and OpenLineage events, then runs its contract tests</text>
+
+      <text class="lbl" x="0" y="238">Publication, into the shared Grafana</text>
+      <rect class="n-box" x="906" y="252" width="230" height="104" rx="8"/>
+      <text class="t1" x="1021" y="290" text-anchor="middle">OTel gateway</text>
+      <text class="t2" x="1021" y="316" text-anchor="middle">finance.* only</text>
+      <text class="t2" x="1021" y="336" text-anchor="middle">owner required</text>
+      <path class="arrow" d="M904 304 H836"/>
+      <rect class="n-box" x="604" y="252" width="230" height="104" rx="8"/>
+      <text class="t1" x="719" y="290" text-anchor="middle">Mimir</text>
+      <text class="t2" x="719" y="316" text-anchor="middle">its own tenant, finance</text>
+      <path class="arrow" d="M602 304 H534"/>
+      <rect class="n-acc" x="302" y="252" width="230" height="104" rx="8"/>
+      <text class="t1" x="417" y="290" text-anchor="middle">shim + label proxy</text>
+      <text class="t2" x="417" y="316" text-anchor="middle">same as segment 3</text>
+      <path class="arrow" d="M300 304 H232"/>
+      <rect class="n-box" x="0" y="252" width="230" height="104" rx="8"/>
+      <text class="t1" x="115" y="290" text-anchor="middle">Grafana</text>
+      <text class="t2" x="115" y="316" text-anchor="middle">each user sees their own</text>
+
+      <rect class="n-acc" x="0" y="392" width="22" height="20" rx="3"/>
+      <text class="t3" x="32" y="409">bound to a data contract</text>
+    </svg>
+  </div>
+  <aside hidden>Reuse of segment 3: the finance figures go through the same scope shim and label proxy, in their own Mimir tenant with their own limits, because the dashboards need 2020 data and the global retention is a year. Source: docs/plans/finance-data-platform.md and stack/src/finance/README.md. Use synthetic figures if you show a dashboard. This is salary data.</aside>
+</section>
+
+<!-- 18. Finance: contract owns the DDL -->
+<section class="slide" id="slide-18">
+  <div class="eyebrow">Segment 5 <span>· the contract owns the DDL</span></div>
+  <h2>Write the schema once, generate the rest</h2>
+  <div class="two fill" style="grid-template-columns: 1.15fr 1fr; align-items:center">
+    <div>
+<pre class="code">apiVersion: v3.2.0
+kind: DataContract
+id: urn:platypod:finance:silver:payslip
+domain: finance
+schema:
+  - name: payslip
+    properties:
+      - name: period
+        physicalType: date
+        <b class="hl">primaryKey: true</b>
+      - name: gross_amount
+        physicalType: numeric(12,2)
+        <b class="hl">classification: confidential</b>
+        <b class="hl">quality:</b>
+          - type: sql
+            description: gross pay is positive
+            query: SELECT count(*) … WHERE gross_amount &lt;= 0
+            mustBe: 0</pre>
+      <p class="muted" style="font-size:17px;margin-top:8px">Abridged from silver.payslip.odcs.yaml</p>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="panel acc"><span class="tag">generated</span><p>Table DDL, dbt model YAML and browsable docs. CI fails if the checked-in output drifts.</p></div>
+      <div class="panel"><span class="tag">gate</span><p>After each load, the contract's tests run. A violation fails the run.</p></div>
+      <div class="panel"><span class="tag">by hand</span><p>Only the <span class="mono" style="font-size:20px">SELECT</span>. dbt fills the tables and never creates them.</p></div>
+    </div>
+  </div>
+  <aside hidden>Contract format: ODCS v3.2.0, tooling datacontract-cli. Always pass --server when exporting dbt models, otherwise types come out Snowflake-style and Postgres rejects them. Per-property lineage fields (transformLogic and similar) are deliberately not maintained by hand, they would drift from the SQL; lineage is derived by dbt-ol. Contract count at the time of writing: 19 (5 bronze, 9 silver, 5 gold).</aside>
+</section>
+
+<!-- 19. Finance: numbers and open gap -->
+<section class="slide" id="slide-19">
+  <div class="eyebrow">Segment 5 <span>· what it did, and what is open</span></div>
+  <h2>It works, and one gap is still open</h2>
+  <div class="grid3" style="grid-template-columns: repeat(4, 1fr)">
+    <div class="tile"><b style="color:var(--accent)">79</b><span>payslips, 2020 to 2026, no gaps</span></div>
+    <div class="tile"><b style="color:var(--accent)">5</b><span>had no text layer and needed OCR</span></div>
+    <div class="tile"><b style="color:var(--accent)">74/74</b><span>yearly totals, recomputed, match the printed ones</span></div>
+    <div class="tile"><b style="color:var(--accent)">19</b><span>data contracts across three layers</span></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>Since the first run</h3><p>Bank statements joined as a second pipeline, weekly on prod, with a detail dashboard.</p></div>
+    <div class="panel warn"><h3>Open gap</h3><p>The row-level dashboard reads Postgres directly and is not scoped per user. Anyone who can log in to Grafana can query every finance row.</p></div>
+  </div>
+  <div class="rule" style="margin-top:auto">A talk of its own: what happens when a contract fails a run.</div>
+  <aside hidden>Say the gap out loud. Grafana OSS has no datasource permissions and there is no shim in front of Postgres, so the access model is "keep Grafana access to people who may see everything". Never show real figures. The 74 of 74 check: year-to-date gross recomputed from the months matches the printed one on every payslip that prints it. Also open: dump encryption (deferred), alerting on failed runs.</aside>
+</section>
+
+<!-- 20. Backlog -->
+<section class="slide" id="slide-20">
+  <div class="eyebrow">Segment 6 <span>· backlog · 5 min</span></div>
+  <h2>What is done, what is burning, what is waiting</h2>
+  <div class="grid3" style="align-items:stretch">
+    <div class="panel acc">
+      <h3>Done</h3>
+      <ul class="open" style="font-size:20px">
+        <li>Control plane on bare metal</li>
+        <li>Flux, SOPS, branch-based promotion</li>
+        <li>Single sign-on across about eight apps</li>
+        <li>Per-user observability</li>
+        <li>Databases off NFS</li>
+        <li>Finance: payslips and bank statements</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h3>In flight</h3>
+      <ul class="open" style="font-size:20px">
+        <li>Flux controllers crash-looping on prod; fix planned, not applied</li>
+        <li>Encrypt the finance database dumps</li>
+        <li>Verify the Grafana login path through the shim on prod</li>
+      </ul>
+      <p class="mono muted" style="font-size:15px;margin-top:auto">Flux counts as of 2026-11-04</p>
+    </div>
+    <div class="panel">
+      <h3>Backlog</h3>
+      <ul class="open" style="font-size:20px">
+        <li>Talos and Kubernetes in-place upgrades</li>
+        <li>etcd backups managed by Terraform</li>
+        <li>Alerting rules and Alertmanager</li>
+        <li>Public stack checked from mobile data</li>
+        <li>One index of all decision records</li>
+        <li>Authelia signing key rotates on every deploy</li>
+      </ul>
+    </div>
+  </div>
+  <aside hidden>Sources: infra/TODO.md and stack/docs/TODO.md. The Flux numbers are from 2026-11-04 (source-controller 4244 restarts in 71 days; kustomize, notification and image-automation also crash-looping). Re-check before the talk, and consider whether to say it is still happening. A Talos version bump today recreates the VMs and loses etcd, which is why in-place upgrades matter. The etcd snapshot daemon is a hand-installed LaunchDaemon, so a mini4 rebuild would drop it silently.</aside>
+</section>
+
+<!-- 21. Close -->
+<section class="slide" id="slide-21">
+  <div class="eyebrow">Close</div>
+  <div class="fill" style="gap:34px">
+    <h1 style="font-size:70px">Half of what I learned is in the rejected alternatives.</h1>
+    <div class="grid3">
+      <div class="card"><h3>Grafana</h3><p>Enforce below the UI, with the backend's own primitive.</p></div>
+      <div class="card"><h3>NFS</h3><p>Test under concurrency, and measure before you tune.</p></div>
+      <div class="card"><h3>Finance</h3><p>Write the contract first, then the code that fills it.</p></div>
+    </div>
+  </div>
+  <div class="mono muted" style="font-size:20px">Questions</div>
+  <aside hidden>End here. Have slide 5 (timeline) and slide 8 (shim architecture) ready for questions, plus the backlog slide if someone asks what is not done. Optional last line: the Flux controllers still restarting. It still works, and that is the problem.</aside>
+</section>
+
+</div>
+</div>
+
+<div id="notes" hidden></div>
+<div id="bar">
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+  <span id="count">1 / 1</span>
+  <div id="prog"><i></i></div>
+  <button id="nbtn" type="button" aria-pressed="false">Notes (N)</button>
+  <button id="fbtn" type="button">Fullscreen (F)</button>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var vp = document.getElementById('viewport');
+  var notes = document.getElementById('notes');
+  var count = document.getElementById('count');
+  var prog = document.querySelector('#prog i');
+  var nbtn = document.getElementById('nbtn');
+  var idx = 0;
+
+  function fit() {
+    var s = Math.min(vp.clientWidth / 1280, vp.clientHeight / 720);
+    if (s > 0) stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  function show(i, fromHash) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (el, k) { el.classList.toggle('on', k === idx); });
+    count.textContent = (idx + 1) + ' / ' + slides.length;
+    prog.style.width = ((idx + 1) / slides.length * 100) + '%';
+    var a = slides[idx].querySelector('aside');
+    notes.innerHTML = '<b>Speaker notes</b>';
+    var t = document.createElement('div');
+    t.textContent = a ? a.textContent : '';
+    notes.appendChild(t);
+    if (!fromHash && location.hash !== '#slide-' + (idx + 1)) {
+      try { history.replaceState(null, '', '#slide-' + (idx + 1)); } catch (e) {}
+    }
+    fit();
+  }
+  function fromHash() {
+    var m = /^#slide-(\d+)$/.exec(location.hash);
+    show(m ? parseInt(m[1], 10) - 1 : 0, true);
+  }
+  function toggleNotes() {
+    notes.hidden = !notes.hidden;
+    nbtn.setAttribute('aria-pressed', String(!notes.hidden));
+    fit();
+  }
+  function fullscreen() {
+    try {
+      var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { show(idx - 1); });
+  document.getElementById('next').addEventListener('click', function () { show(idx + 1); });
+  nbtn.addEventListener('click', toggleNotes);
+  document.getElementById('fbtn').addEventListener('click', fullscreen);
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(idx + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(idx - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === 'f' || k === 'F') fullscreen();
+  });
+  var x0 = null;
+  vp.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  vp.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(vp);
+  fromHash();
+})();
+</script>
