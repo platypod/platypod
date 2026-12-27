@@ -96,6 +96,13 @@ a rewrite.
 - Open: the 5 OCR'd months lack
   some totals fields; `prime de partage`/`indemnités non soumises` categorisation.
 
+## Business domain status (2026-12-27) — implemented, verified locally, not released or deployed
+
+Invoices + URSSAF declarations of a micro-entrepreneur (finance-pipelines README *Business*). The code is now split
+into `core/` and `domains/{payslips,bank,business,heartbeat}`. Verified on the 2026 documents (11 invoices,
+8 declarations) through a local Mimir + Grafana. Open: release v0.5.0 and enable on prod; per-user isolation not
+re-tested through the scope shim; CFE and income-tax notice await sample documents.
+
 ## 1. Shared foundation
 
 ### 1.1 Principle: instrumentation lives in the job, not in the orchestrator
