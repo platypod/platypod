@@ -37,3 +37,7 @@
 	path = finance-pipelines
 	url = git@github.com:platypod/finance-pipelines.git
 	branch = main
+[submodule "miam"]
+	path = miam
+	url = git@github.com:platypod/miam.git
+	branch = main

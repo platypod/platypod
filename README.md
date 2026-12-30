@@ -14,7 +14,7 @@ Personal home-server / homelab. Two subsystems, set up in order:
 |------|------|
 | [`infra/`](infra/README.md) | Cluster provisioning (Talos VMs, MetalLB, networking, ingress) |
 | [`stack/`](stack/README.md) | Service stack (media, dev-tools, observability, …) deployed on the cluster |
-| `cyber-chef/`, `mediarvester/`, `pokeclicker/`, `transmission-exporter/` | Custom container images built and pushed to GHCR, consumed by the stack |
+| `cyber-chef/`, `mediarvester/`, `miam/`, `pokeclicker/`, `transmission-exporter/` | Custom container images built and pushed to GHCR, consumed by the stack |
 
 ## End-to-end lifecycle
 
