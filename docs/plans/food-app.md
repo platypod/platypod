@@ -1,6 +1,6 @@
 # Miam: food app design
 
-Status: **steps 1 to 4 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 to 5 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
@@ -223,9 +223,9 @@ The weights are fixed and visible in settings.
 
 ### Low-effort stock
 
-- Until this step, salt, pepper and oil are simply proposed unticked in the list.
-- Ticking a shopping item adds it, with a typical shelf life for that food.
-- Cooking a recipe removes its ingredients and asks whether there are leftovers.
+- An amount is kept only if a person wrote it: what a recipe needs is not what people buy.
+- Ticking a shopping item adds it, with a cautious shelf life for that food.
+- Cooking a recipe proposes what is finished, and asks whether there are leftovers.
 - Staples such as salt or oil are "have / do not have", without quantities.
 - An item past its estimate asks "still there?" instead of disappearing.
 
