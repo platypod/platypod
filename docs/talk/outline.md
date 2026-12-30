@@ -93,7 +93,7 @@ Keep it to one diagram and three hooks:
 - **Diagram**: payslip PDFs, then bronze (as received), silver (typed, full ODCS contract), gold (marts), then Mimir tenant `finance`, then the *same shim* from segment 2, then Grafana.
 - **Hook 1, contracts own the DDL**: ODCS YAML is the single source of truth for schema, quality rules, SLAs and PII classification. DDL and dbt YAML are generated. dbt only fills tables; it never creates them. The only hand-written artifact is the `SELECT`.
 - **Hook 2, instrumentation lives in the job**: a small wrapper emits OTel traces/metrics/logs and OpenLineage events regardless of orchestrator, and always appends events to a table so a lineage backend can be added later and replayed.
-- **Hook 3, the numbers**: 79 payslips, 2020 to 2026, no gaps; 5 had no text layer and needed OCR; year-to-date gross recomputed from months matched the printed value on 74 of 74 that print it.
+- **Hook 3, the numbers**: several years of payslips with no gaps; a few had no text layer and needed OCR; year-to-date gross recomputed from months matched the printed value every time it is printed.
 - **Cliffhanger**: "A full talk on its own: what happens when the contract fails a run."
 
 Use synthetic or heavily redacted figures on every slide. This is salary data.

@@ -716,9 +716,9 @@ schema:
   <div class="eyebrow">Segment 5 <span>· what it did, and what is open</span></div>
   <h2>It works, and one gap is still open</h2>
   <div class="grid3" style="grid-template-columns: repeat(4, 1fr)">
-    <div class="tile"><b style="color:var(--accent)">79</b><span>payslips, 2020 to 2026, no gaps</span></div>
-    <div class="tile"><b style="color:var(--accent)">5</b><span>had no text layer and needed OCR</span></div>
-    <div class="tile"><b style="color:var(--accent)">74/74</b><span>yearly totals, recomputed, match the printed ones</span></div>
+    <div class="tile"><b style="color:var(--accent)">0</b><span>gaps across several years of payslips</span></div>
+    <div class="tile"><b style="color:var(--accent)">OCR</b><span>for the few files with no text layer</span></div>
+    <div class="tile"><b style="color:var(--accent)">100%</b><span>of printed yearly totals match the recomputed ones</span></div>
     <div class="tile"><b style="color:var(--accent)">19</b><span>data contracts across three layers</span></div>
   </div>
   <div class="two">
@@ -726,7 +726,7 @@ schema:
     <div class="panel warn"><h3>Open gap</h3><p>The row-level dashboard reads Postgres directly and is not scoped per user. Anyone who can log in to Grafana can query every finance row.</p></div>
   </div>
   <div class="rule" style="margin-top:auto">A talk of its own: what happens when a contract fails a run.</div>
-  <aside hidden>Say the gap out loud. Grafana OSS has no datasource permissions and there is no shim in front of Postgres, so the access model is "keep Grafana access to people who may see everything". Never show real figures. The 74 of 74 check: year-to-date gross recomputed from the months matches the printed one on every payslip that prints it. Also open: dump encryption (deferred), alerting on failed runs.</aside>
+  <aside hidden>Say the gap out loud. Grafana OSS has no datasource permissions and there is no shim in front of Postgres, so the access model is "keep Grafana access to people who may see everything". Never show real figures. The 100% check: year-to-date gross recomputed from the months matches the printed one on every payslip that prints it. Also open: dump encryption (deferred), alerting on failed runs.</aside>
 </section>
 
 <!-- 20. Backlog -->
