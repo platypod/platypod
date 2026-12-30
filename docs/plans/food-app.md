@@ -1,10 +1,13 @@
 # Miam: food app design
 
-Status: **steps 1 to 5 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 to 6 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
 Still open in step 1: the phone page (Settings, "Check this phone") on real phones.
+
+Still open in step 6: guests cannot reach the vote page on prod until Authelia leaves its few
+paths open (see the README of miam).
 
 Still open in step 2: timers, sound and the screen lock on real phones. Recipe photos come
 with the photo folder, in step 3.
@@ -219,7 +222,8 @@ ingredients** or **unknown**.
 3. **Show** three to five options, always mixing home and outside when both exist,
    each with its reasons: "uses the leeks, 25 min, not eaten since November".
 
-The weights are fixed and visible in settings.
+The weights are fixed and shown on the page. Season comes with step 7. Desserts are left out: by
+tag when there is one, else by a guess from the ingredients.
 
 ### Low-effort stock
 
