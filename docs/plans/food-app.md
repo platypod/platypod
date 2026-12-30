@@ -1,6 +1,6 @@
 # Miam: food app design
 
-Status: **steps 1 to 3 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 to 4 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
@@ -223,6 +223,7 @@ The weights are fixed and visible in settings.
 
 ### Low-effort stock
 
+- Until this step, salt, pepper and oil are simply proposed unticked in the list.
 - Ticking a shopping item adds it, with a typical shelf life for that food.
 - Cooking a recipe removes its ingredients and asks whether there are leftovers.
 - Staples such as salt or oil are "have / do not have", without quantities.
@@ -231,8 +232,9 @@ The weights are fixed and visible in settings.
 ### Offline
 
 Shopping lists, the week and its recipes are available offline. Changes made offline
-are sent later; each has an identifier, so sending twice is harmless. If two people
-edit the same item, a tick wins over an edit.
+are sent when the app is open and the network is back; each has an identifier, so sending
+twice is harmless. Each change touches one thing, so a tick and an edit of the same item are
+both kept.
 
 ### Phone limits
 
@@ -249,7 +251,7 @@ Each step goes to prod when it is ready, and is tested there. Nothing runs on de
 | 1 | Skeleton, login, households, invitations, sharing | Separation test passes; phone limits checked |
 | 2 | Recipes, French ingredients, step-by-step | 90% target reached |
 | 3 | Places, map, visits, dishes, imports, discovery | A real Takeout file imports (still to try: tested on made-up files only) |
-| 4 | Week, shopping list, offline | Two phones stay in sync after a network cut |
+| 4 | Week, shopping list, offline | Two phones stay in sync after a network cut (done with two simulated phones) |
 | 5 | Stock, leftovers, expiry | A week of real use needs few corrections |
 | 6 | Taste profiles, Tonight?, votes, random picker | Both sides appear; a guest can vote |
 | 7 | Nutrition, seasons, closure alerts, cook that dish | Licences confirmed |
