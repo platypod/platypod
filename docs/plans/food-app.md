@@ -1,10 +1,13 @@
 # Miam: food app design
 
-Status: **step 1 is live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 and 2 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
 Still open in step 1: the phone page (Settings, "Check this phone") on real phones.
+
+Still open in step 2: timers, sound and the screen lock on real phones. Recipe photos come
+with the photo folder, in step 3.
 
 Goal: one place to decide what to eat, at home or outside, for several households.
 Cooking and eating out have equal weight in every screen and every release.
@@ -191,10 +194,13 @@ refresh never erases them.
 stock, nutrition and allergies all depend on it.
 
 - Rules handle quantities, fractions, units, "de / d'" and preparation words.
-- Foods match a list built from Ciqual, with synonyms.
+- Foods match our own list of about 390 foods, with synonyms. Ciqual comes in step 7.
 - An unrecognised line is kept as written and flagged. A correction is remembered for
   the household.
 - Target before release: 90% of lines correct on 300 lines from real recipes.
+- Result on lines never seen before, a flagged line counting as wrong: 268 of the first 300
+  (89%), then 94 of 102 others (92%) after fixing the mistakes found. Silently wrong lines,
+  the harmful kind: 13, then 5.
 
 ### Allergies
 
