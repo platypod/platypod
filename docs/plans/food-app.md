@@ -275,6 +275,13 @@ Each step goes to prod when it is ready, and is tested there. Nothing runs on de
 
 Steps 2 and 3 are independent and can swap.
 
+### After the 8 steps
+
+- Closed days typed by people replace any guess about public holidays. They are the one thing
+  that every household sees: they hang on the public place, and do not say who wrote them.
+- Preferences per person: theme, colour, text size, opening page.
+- Labels are neutral ("Idées de repas"), not chatty.
+
 ## Platypod integration
 
 - New public repo `platypod/miam`, added here as a submodule; ARM and Intel images on
