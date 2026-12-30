@@ -6,8 +6,8 @@ Status: **steps 1 to 6 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 
 Still open in step 1: the phone page (Settings, "Check this phone") on real phones.
 
-Still open in step 6: guests cannot reach the vote page on prod until Authelia leaves its few
-paths open (see the README of miam).
+Voters without an account reach the vote page on prod: Authelia leaves only its few paths open
+(decided on 2026-12-30, see the README of miam).
 
 Still open in step 2: timers, sound and the screen lock on real phones. Recipe photos come
 with the photo folder, in step 3.
