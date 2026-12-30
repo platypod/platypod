@@ -1,6 +1,6 @@
 # Miam: food app design
 
-Status: **steps 1 to 6 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 to 7 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
@@ -97,8 +97,8 @@ link instead, which needs no API.
 | Address search in France | [Géoplateforme](https://data.geopf.fr/geocodage/) | Answers without a key |
 | Permanent closure | [French company register](https://recherche-entreprises.api.gouv.fr) | Gives open/closed state and closing date |
 | Hygiene inspections | [Alim'confiance](https://dgal.opendatasoft.com) | About 72,000 records, with company number |
-| Nutrition | [Ciqual, Anses](https://www.anses.fr/fr/content/la-table-de-composition-nutritionnelle-du-ciqual) | 3,484 foods; licence to confirm |
-| Seasons | [Impact CO2](https://impactco2.fr) | Months per product; licence to confirm |
+| Nutrition | [Ciqual, Anses](https://www.anses.fr/fr/content/la-table-de-composition-nutritionnelle-du-ciqual) | 2020 table, 3,185 foods; Licence Ouverte, confirmed on data.gouv.fr. The 2025 table's licence is not confirmed |
+| Seasons | [Impact CO2](https://impactco2.fr) | Months per product; taken from its MIT-licensed source code, with credit. The website's own terms are stricter |
 
 OpenStreetMap coverage, restaurants only:
 
@@ -222,7 +222,7 @@ ingredients** or **unknown**.
 3. **Show** three to five options, always mixing home and outside when both exist,
    each with its reasons: "uses the leeks, 25 min, not eaten since November".
 
-The weights are fixed and shown on the page. Season comes with step 7. Desserts are left out: by
+The weights are fixed and shown on the page. Season counts for little: one point at most two times. Desserts are left out: by
 tag when there is one, else by a guess from the ingredients.
 
 ### Low-effort stock
@@ -232,6 +232,18 @@ tag when there is one, else by a guess from the ingredients.
 - Cooking a recipe proposes what is finished, and asks whether there are leftovers.
 - Staples such as salt or oil are "have / do not have", without quantities.
 - An item past its estimate asks "still there?" instead of disappearing.
+
+### Nutrition and seasons
+
+- An estimate: raw foods, usual weights ("1 oignon" is 100 g). Lines that cannot be weighed are
+  named, and past a third of them there is no figure.
+- Foods sold all year, imported, dried or tinned have no season.
+
+### Closures
+
+- The register is asked once a week for each establishment, by number, without saying who asks.
+- Alerts say "may have closed". The place leaves the suggestions until someone answers.
+- A place without a company number is matched by hand among the establishments around it.
 
 ### Offline
 
@@ -258,7 +270,7 @@ Each step goes to prod when it is ready, and is tested there. Nothing runs on de
 | 4 | Week, shopping list, offline | Two phones stay in sync after a network cut (done with two simulated phones) |
 | 5 | Stock, leftovers, expiry | A week of real use needs few corrections |
 | 6 | Taste profiles, Tonight?, votes, random picker | Both sides appear; a guest can vote |
-| 7 | Nutrition, seasons, closure alerts, cook that dish | Licences confirmed |
+| 7 | Nutrition, seasons, closure alerts, cook that dish | Licences confirmed (done). Nutrition gave a figure for 84 of 91 real recipes; its accuracy was only checked by eye |
 | 8 | Backups with a tested restore, security review, docs | Runs from `docker compose` alone |
 
 Steps 2 and 3 are independent and can swap.
