@@ -1,6 +1,6 @@
 # Miam: food app design
 
-Status: **steps 1 to 7 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **all 8 steps are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
@@ -271,7 +271,7 @@ Each step goes to prod when it is ready, and is tested there. Nothing runs on de
 | 5 | Stock, leftovers, expiry | A week of real use needs few corrections |
 | 6 | Taste profiles, Tonight?, votes, random picker | Both sides appear; a guest can vote |
 | 7 | Nutrition, seasons, closure alerts, cook that dish | Licences confirmed (done). Nutrition gave a figure for 84 of 91 real recipes; its accuracy was only checked by eye |
-| 8 | Backups with a tested restore, security review, docs | Runs from `docker compose` alone |
+| 8 | Backups with a tested restore, security review, docs | Runs from `docker compose` alone (done: installed from the README, backed up, destroyed, restored identical on a fresh copy) |
 
 Steps 2 and 3 are independent and can swap.
 
