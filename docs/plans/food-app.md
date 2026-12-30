@@ -1,6 +1,6 @@
 # Miam: food app design
 
-Status: **steps 1 and 2 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
+Status: **steps 1 to 3 are live on prod**, 2026-12-30, at `miam.<domain>`. Code:
 [platypod/miam](https://github.com/platypod/miam). Deployment:
 `stack/docs/dev-tools/miam.md`.
 
@@ -28,9 +28,8 @@ Cooking and eating out have equal weight in every screen and every release.
 | Release | Step by step, each one deployed and tested directly on prod. |
 | Finance link | Later ([below](#later)). |
 
-**To confirm:** you chose OpenStreetMap *and* Google for restaurant data. This design
-leaves Google out, because its rules for EU customers do not allow our use
-([details](#restaurant-data)).
+**Confirmed 2026-12-30:** restaurant data comes from OpenStreetMap only. Google's rules for EU
+customers do not allow our use (see [Why not Google](#why-not-google)).
 
 ## Features
 
@@ -123,7 +122,7 @@ What this means in practice:
 ### Usage rules to respect
 
 - The public Overpass server is not meant to be an app's backend. We load places from
-  a regional OpenStreetMap extract into our database, and refresh it weekly.
+  an open France-wide OpenStreetMap export into our database, and refresh it weekly.
 - OpenStreetMap's Nominatim search forbids autocomplete. Search runs on our own copy.
 - Its map tiles forbid offline download, so the map needs a connection. The tile
   address is a setting.
@@ -249,7 +248,7 @@ Each step goes to prod when it is ready, and is tested there. Nothing runs on de
 |---|---|---|
 | 1 | Skeleton, login, households, invitations, sharing | Separation test passes; phone limits checked |
 | 2 | Recipes, French ingredients, step-by-step | 90% target reached |
-| 3 | Places, map, visits, dishes, imports, discovery | A real Takeout file imports |
+| 3 | Places, map, visits, dishes, imports, discovery | A real Takeout file imports (still to try: tested on made-up files only) |
 | 4 | Week, shopping list, offline | Two phones stay in sync after a network cut |
 | 5 | Stock, leftovers, expiry | A week of real use needs few corrections |
 | 6 | Taste profiles, Tonight?, votes, random picker | Both sides appear; a guest can vote |
